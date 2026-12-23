@@ -1,2 +1,2 @@
 # police-complaint-system
-[Project requirements](docs/requirements.md)
+[Project requirements](doc/requirements.md)
