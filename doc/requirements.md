@@ -1,69 +1,134 @@
-AI-Powered Multilingual Police Complaint Management and Assistance System
-Project requirements for a final-year prototype built with MongoDB, Express, React, and Node.js. The system lets citizens submit complaints in their own language and track them as administrators, station clerks, and officers handle the case. Develop and demonstrate the prototype using fictional complaint data.
-Functional requirements
-Citizen accounts and complaint submission
-- Citizens can register and sign in with an email address or mobile number and a password. Provide a forgot-password and reset flow.
-- Collect date of birth at registration and mark users under 18 as minors. Require a registration CAPTCHA and verify the mobile number with a one-time code before allowing a complaint submission.
-- Citizens can type or dictate a complaint in their own language. For voice submissions, let the citizen review, correct, and confirm the transcript before filing.
-- Citizens can attach photos, videos, or documents and select the incident location on a map. Store latitude and longitude.
-- After saving a complaint, provide a unique complaint ID and a downloadable PDF acknowledgement.
-- Citizens can see their case status and history, receive a notification on every status change, add requested evidence, and withdraw a complaint. Apply a daily complaint limit per account.
-Administrator
-- Require an ID, password, and a second security code to sign in.
-- Show counts for active, resolved, and unassigned cases. In the pending view, show how long each case has been waiting. Support search and filters by status, area, and crime type.
-- Register officers and clerks and issue staff IDs and credentials.
-- Assign a case to a station or officer based on the incident location. Reassign cases returned by officers. Administrators have assignment authority. Case rejection is outside their permissions.
-- Record officer ranks, including constable, head constable, sub-inspector, and above. Each crime type has a minimum rank and an officer must meet it to receive the case.
-- Keep the case in the station queue marked unassigned if every qualified officer has reached the applicable workload limit.
-- After 24 hours in that queue, or immediately in a high-urgency case, suggest the nearest station with an available qualified officer. An administrator approves the move.
-Station clerk
-- Notify the clerk when a case is assigned to the clerk's station and list new cases in a verification queue.
-- The clerk calls the citizen and records the verification outcome. For a minor, the clerk may contact the guardian under the applicable contact rules.
-- The clerk must record a reason when marking a complaint as false and may add a call note for a complaint marked genuine. Complaints confirmed by the clerk proceed to the officer.
-Police officer
-- Officers can view only their assigned cases and can search or filter them by status or crime type.
-- Officers can update case status, add investigation notes, and request more evidence from the citizen.
-- Show overdue evidence requests in the officer's list. Officers can call citizens for follow-up.
-- An officer can return a case to the administrator with a reason if the case belongs to a different area. Case closure requires a final report.
-Minor accounts and sensitive complaints
-- People under 18 can register. The notes call for guardian contact to be optional for teenagers and required for younger children.
-- Give sensitive complaints, including abuse reports, high priority and restricted visibility. Keep minors' data private and apply stricter access controls.
-- Use guided follow-up when a minor's complaint requires additional verification. Avoid applying a penalty flag for that reason.
-AI assistance
-- Detect the complaint language. Translate it into English while preserving the original text.
-- Summarise lengthy complaints and suggest crime type, severity, and urgency. Crime type and severity suggestions can inform rank-based assignment.
-- Clerks or officers can correct AI outputs. Case verification and closure remain staff actions.
-Shared case rules
-- Clerks and officers use the same application with role-based access.
-- A request for evidence sets the case to Awaiting evidence with a 15-day deadline. Notify the citizen on days 1, 3, and 7 and again before the deadline.
-- Flag missed evidence deadlines as overdue and keep the case open.
-- Record every status change in the audit log with the actor and timestamp.
-Non-functional requirements
-Security and privacy
-- Store passwords as hashes, serve deployed application traffic over HTTPS, and use expiring session tokens.
-- Limit complaint access to users who need it. Evidence access is restricted to the citizen who uploaded it, the assigned clerk and officer, and authorised administrators, subject to stricter rules for sensitive cases.
-- Store evidence files privately, validate file types and sizes, and keep file references in the database.
-- Log each access to a sensitive case. Protect contact details such as phone numbers and use them only for case work.
-Reliability and performance
-- Save the original complaint and issue its acknowledgement and ID independently of the AI service. If translation fails or is flagged as uncertain, route it to a human for translation.
-- Preserve a partially completed complaint as a draft if connectivity drops.
-- Aim for page loads of about three seconds and support a few hundred concurrent users. The uptime target and test conditions still need to be set.
-- Back up the database regularly, organise code into feature modules, and log errors so problems can be traced.
-Usability
-- Support Indian languages in the interface as well as in complaint text.
-- Make the interface usable on mobile phones. Provide voice input, clear error messages, and steps a first-time user can follow.
-First demo and acceptance criteria
-Use a test citizen account with a pre-verified mobile number to submit a fictional, typed complaint in Telugu.
-- A valid submission stores the original text, assigns a unique ID, and displays the ID after the save succeeds.
-- Blank text or an unverified account does not create a complaint.
-- If the save cannot be confirmed, show an error and withhold the success acknowledgement.
-Rules to clarify before implementation
-- Officer workload. The notes list both a five-case maximum and a configurable limit per station or rank. Confirm the intended rule before coding it.
-- Staff handoff. Confirm when an officer is selected, when they gain access, and how a clerk records an unsuccessful contact attempt.
-- Guardian contact. Define the age cutoff and when contacting a guardian is appropriate, including sensitive complaints.
-- Limits and deadlines. Set the daily filing cap and the exact time for the final evidence reminder.
-  
+## Suggested Clarifications
+
+### 1. Officer Case Limit
+
+Use five active cases per officer as the default. If limits can be set by both station and rank, decide which setting takes priority when both apply.
+
+### 2. Clerk Verification
+
+Add `Unable to reach` as a verification outcome. Define when the clerk should try again and who handles the complaint if the citizen still cannot be reached.
+
+### 3. Staff Handoff
+
+Start with this proposed workflow: the admin assigns the complaint to a station, the clerk verifies it, and an officer receives the case after verification. Define who selects the officer and when the officer can first view the complaint.
+
+### 4. Complaint Status and Permissions
+
+List which status changes each role can make. For example, the assigned officer can request more evidence, which moves the case to `Awaiting evidence`. Define what happens to the status when the citizen uploads the evidence.
+
+### 5. Submission Retry
+
+If the complaint was saved but the connection dropped before the citizen received the acknowledgement, retrying the same submission should return the original complaint ID and create only one record.
+
+### 6. Sensitive Complaints Involving Minors
+
+Define which staff members can view these complaints and what they should do if contacting a guardian could put the minor at risk. Use fictional data during demos.
+
+### 7. Performance Testing
+
+Choose which page to measure against the three-second goal. Record the test device, network conditions, and number of concurrent users so you can repeat the test.
 
 
 
-GPT-6.2 Sol Medium
+###Requirements
+
+###1. Functional Requirements
+#a. Citizen
+1. Register and log in with email or mobile number and a password, with forgot password and reset.
+2. DOB at registration, and accounts under 18 are marked as minors.
+3. Mobile number verified by a one-time code before filing.
+4. File a complaint in their own language, typed or by voice.
+5. Review and confirm the transcribed text before submitting.
+6. Attach evidence: photos, video or documents.
+7. Pick the incident location on a map.
+8. Download a PDF acknowledgement with a unique complaint ID.
+9. Track status and see the full case history.
+10. Get notifications on every status change.
+11. Add more evidence when requested.
+12. Withdraw a complaint.
+13. Daily complaint limit per account, and Captcha at registration.
+#b. Administrator
+1. Login with ID, password, and a second security code.
+2. Separate dashboard showing active, resolved and unassigned case counts.
+3. Pending cases view with ageing, so the admin sees which cases have been stuck longest.
+4. Register officers and clerks and issue their ID and credentials.
+5. Assign cases to a station or officer based on incident location.
+6. Maximum five active cases per officer, and the system blocks a sixth.
+7. Reassign cases that an officer sends back.
+8. Search and filter all cases by status, area or crime type.
+9. The admin cannot reject a case.
+10. Each officer has a rank: constable, head constable, SI and above.
+11. Each crime type has a minimum rank. The admin can only assign officers who qualify.
+12. The case limit per officer is configurable per station or per rank, not fixed at five.
+13. If every qualified officer is at the limit, the case waits in the station queue, flagged unassigned.
+14. After 24 hours, or right away for high urgency, the system suggests the nearest station with free qualified officers, and the admin approves the move.
+#c. Station Clerk
+1. Get a notification when the admin assigns a case to their station.
+2. Sees a verification queue of newly assigned cases.
+3. Calls the citizen and marks the case genuine or fake.
+4. For minors, the call can go the guardian number.
+5. Must write a reason when marking a case fake.
+6. Can add an optional call note for genuine case.
+7. Genuine cases move on to the officer.
+#d. Police Officer
+1. See only their own cases.
+2. Update the case status.
+3. Adds investigation notes.
+4. Requests more evidence from the citizen, which sets a 15 day deadline.
+5. See overdue cases flagged on their list, and can call the citizen directly.
+6. Sends a case back to the admin for a wrong area, with a reason.
+7. Close the case with a final report.
+8. Search and filters their cases by status or crime type.
+#e. Minors
+1. Anyone under 18 can register, and the account is marked as a minor.
+2. Guardian contact is optional for teenagers and required for young children.
+3. Sensitive complaint types, like abuse, are high priority with restricted visibility.
+4. Stricter privacy for minors data and nothing is shown publicly.
+5. Suspicious cases from minors get a guide follow-up, not a penalty flag.
+#f. AI Features
+1. Language detection.
+2. Translate to English, keeping the original text.
+3. Summary of long complaints.
+4. Crime type classification.
+5. Urgency scoring.
+6. AI only suggests, and the clerk or officer can always correct it. AI never marks a case fake or closes one.
+7. Classification suggest the crime type and severity, which feeds the rank-based assignment.
+#g. System Rules
+1. One shared app for clerk and officer, with role-based access control.
+2. Location is stored as latitude and longitude.
+3. When evidence is requested, the case becomes “awaiting evidence” with a 15 day deadline.
+4. Reminders go the citizen at day 1, 3, 7, and before the deadline.
+5. After deadline the case is flagged overdue and never auto-closes.
+6. Audit log: every status change records who did it and when.
+###Non-functional Requirements
+#Security
+1. Passwords are stored only as hashes, so nobody can ever see them, not even the admin.
+2. Evidence is visible only to the citizen who upload it, the assigned clerk and officer, and the admin.
+3. Every role gets only the access it needs.
+4. All traffic goes over HTTPS.
+5. Login session use tokens that expire.
+6. Evidence file are stored privately, with file type and size checks.
+7. Every access to a sensitive case is written to the audit log.
+#Performance
+1. Pages load in about three seconds.
+2. The system handles a few hundred users at once.
+Availability & Reliability
+1. The app is available almost all the time.
+2. A complaint is always saved, even if the AI service is down.
+3. If translation fails or the AI isn’t confident, the case is flagged “need manual translation” and goes to a human.
+4. The citizen still gets the acknowledgement and complaint ID.
+5. If the connection drops, a half-filled complaint is saved as a draft.
+#Usability
+1. The app supports Indian language in its screen, not just in complaints.
+2. It works well on mobile phones, since most citizens will use a phone.
+3. Voice input is available for people who can’t type easily.
+4. The screens are simple enough for a first-time user, with clear error messages.
+#Privacy
+1. Complaint data is visible only to the roles that need it.
+2. Minor’s data gets stricter access and is never shown publicly.
+3. Personal data such as phone number is stored securely, and used only for case work.
+Data and Maintenance
+1. Evidence files are stored privately, with the database holding only the links.
+2. The database is backed up regularly.
+3. The code is organized in clear modules, so each feature can be added or changed on its own.
+4. Errors are logged, so problem can be traced.
